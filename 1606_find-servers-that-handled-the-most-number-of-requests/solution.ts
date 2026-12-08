@@ -1,4 +1,4 @@
-import assert from "node:assert";
+import assert, { deepStrictEqual } from "node:assert";
 
 function busiestServers(
   k: number,
@@ -10,9 +10,10 @@ function busiestServers(
 
   for (let requestIndex = 0; requestIndex < arrival.length; requestIndex++) {
     const serverIndex = requestIndex % servers.length;
-    if (servers[serverIndex]! < requestIndex) {
+    if (servers[serverIndex]! <= requestIndex) {
       servers[serverIndex] = requestIndex + load[requestIndex]!;
       serversLoad[serverIndex]! += 1;
+      // console.log({ requestIndex, serverIndex, servers, serversLoad });
     } else {
       let increment = 1;
       while ((serverIndex + increment) % servers.length !== serverIndex) {
@@ -27,11 +28,11 @@ function busiestServers(
     }
   }
 
-  let busiestServers = [];
+  let busiestServers: number[] = [];
   let max = -1;
   for (let i = 0; i < servers.length; i++) {
     if (serversLoad[i]! > max) {
-      busiestServers = [];
+      busiestServers = [i];
       max = serversLoad[i]!;
     } else if (serversLoad[i] === max) {
       busiestServers.push(i);
@@ -41,4 +42,8 @@ function busiestServers(
   return busiestServers;
 }
 
-assert(busiestServers(3, [1, 2, 3, 4, 5], [5, 2, 3, 3, 3]), [1]);
+const k = 3;
+const arrival = [1, 2, 3, 4, 8, 9, 10];
+const load = [5, 2, 10, 3, 1, 2, 2];
+const answer = [1];
+deepStrictEqual(busiestServers(k, arrival, load), answer);
