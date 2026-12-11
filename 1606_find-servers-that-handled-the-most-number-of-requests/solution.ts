@@ -6,35 +6,38 @@ function busiestServers(
   load: number[],
 ): number[] {
   const servers = Array.from({ length: k }).map(() => 0);
-  const serversLoad = Array.from({ length: servers.length }).map(() => 0);
+  const serversLoad: number[][] = Array.from({ length: servers.length }).map(
+    () => [],
+  );
 
   for (let requestIndex = 0; requestIndex < arrival.length; requestIndex++) {
     const serverIndex = requestIndex % servers.length;
     if (servers[serverIndex]! <= requestIndex) {
       servers[serverIndex] = requestIndex + load[requestIndex]!;
-      serversLoad[serverIndex]! += 1;
-      // console.log({ requestIndex, serverIndex, servers, serversLoad });
+      serversLoad[serverIndex]!.push(load[requestIndex]!);
     } else {
       let increment = 1;
       while ((serverIndex + increment) % servers.length !== serverIndex) {
         let _serverIndex = (serverIndex + increment) % servers.length;
-        if (servers[_serverIndex]! < requestIndex) {
+        if (servers[_serverIndex]! <= requestIndex) {
           servers[_serverIndex] = requestIndex + load[requestIndex]!;
-          serversLoad[_serverIndex]! += 1;
+          serversLoad[_serverIndex]!.push(load[requestIndex]!);
           break;
         }
         increment += 1;
       }
     }
+
+    console.log({ requestIndex, serverIndex, servers, serversLoad });
   }
 
   let busiestServers: number[] = [];
   let max = -1;
   for (let i = 0; i < servers.length; i++) {
-    if (serversLoad[i]! > max) {
+    if (serversLoad[i]!.length > max) {
       busiestServers = [i];
-      max = serversLoad[i]!;
-    } else if (serversLoad[i] === max) {
+      max = serversLoad[i]!.length;
+    } else if (serversLoad[i]!.length === max) {
       busiestServers.push(i);
     }
   }
@@ -42,8 +45,14 @@ function busiestServers(
   return busiestServers;
 }
 
-const k = 3;
-const arrival = [1, 2, 3, 4, 8, 9, 10];
-const load = [5, 2, 10, 3, 1, 2, 2];
-const answer = [1];
-deepStrictEqual(busiestServers(k, arrival, load), answer);
+const testCases: [number, number[], number[], number[]][] = [
+  [3, [1, 2, 3, 4, 5], [5, 2, 3, 3, 3], [1]],
+  [3, [1, 2, 3, 4, 8, 9, 10], [5, 2, 10, 3, 1, 2, 2], [1]],
+  [2, [1, 4, 5, 7], [3, 2, 7, 8], [1]],
+];
+
+for (let i = 0; i < testCases.length; i++) {
+  const [k, arrival, load, answer] = testCases[i]!;
+  console.log(`\nRunning ${i + 1}/${testCases.length} test cases...`);
+  deepStrictEqual(busiestServers(k, arrival, load), answer);
+}
